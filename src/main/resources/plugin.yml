@@ -1,0 +1,68 @@
+name: KzQuests
+version: '1.1.0'
+main: dev.kz.quests.KzQuestsPlugin
+api-version: '1.21.8'
+description: Global boss-kill quests for MythicMobs
+author: Kz1eu
+depend: [MythicMobs]
+softdepend: [PlaceholderAPI, LuckPerms, KzBosses]
+commands:
+  kzquest:
+    description: KzQuests commands
+    usage: /kzquest <subcommand>
+permissions:
+  kzquest.admin:
+    description: All KzQuests commands
+    default: op
+    children:
+      kzquest.command.bosses: true
+      kzquest.command.help: true
+      kzquest.command.status: true
+      kzquest.command.top: true
+      kzquest.command.claim: true
+      kzquest.command.bar: true
+      kzquest.command.start: true
+      kzquest.command.pause: true
+      kzquest.command.resume: true
+      kzquest.command.stop: true
+      kzquest.command.reload: true
+      kzquest.command.addboss: true
+      kzquest.command.removeboss: true
+      kzquest.command.setprogress: true
+      kzquest.command.debug: true
+      kzquest.command.info: true
+      kzquest.command.reissue: true
+  kzquest.command.status:
+    default: true
+  kzquest.command.top:
+    default: true
+  kzquest.command.claim:
+    default: true
+  kzquest.command.bar:
+    default: true
+  kzquest.command.start:
+    default: op
+  kzquest.command.pause:
+    default: op
+  kzquest.command.resume:
+    default: op
+  kzquest.command.stop:
+    default: op
+  kzquest.command.reload:
+    default: op
+  kzquest.command.addboss:
+    default: op
+  kzquest.command.removeboss:
+    default: op
+  kzquest.command.setprogress:
+    default: op
+  kzquest.command.debug:
+    default: op
+  kzquest.command.info:
+    default: op
+  kzquest.command.reissue:
+    default: op
+  kzquest.command.help:
+    default: true
+  kzquest.command.bosses:
+    default: true

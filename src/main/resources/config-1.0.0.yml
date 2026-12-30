@@ -1,0 +1,99 @@
+# KzQuests configuration. Messages and the boss bar title use MiniMessage.
+# Apply changes with /kzquest reload (database settings need a restart).
+
+database:
+  type: sqlite            # sqlite or mysql
+  sqlite:
+    file: quests.db       # inside plugins/KzQuests/
+  mysql:                  # one server per database + table prefix; do not share between servers
+    host: localhost
+    port: 3306
+    database: minecraft
+    username: root
+    password: ""
+    table-prefix: kzq_
+    properties: "connectTimeout=5000&socketTimeout=10000"
+
+# MythicMobs INTERNAL names (case sensitive) and the points each death is worth.
+# Also editable with /kzquest addboss and removeboss. Names must not contain dots.
+bosses: {}
+#  SkeletalKing: 10
+#  CryptWarden: 25
+
+contribution:
+  min-damage-percent: 10       # of the boss's max health, per player (includes projectiles and pets)
+  damage-expiry-minutes: 360   # forget damage on a boss nobody has hit for this long
+
+timer:
+  count-offline-time: false    # true: the quest timer keeps running while the server is down
+  save-interval-seconds: 5     # at most this much timer is lost in a crash
+
+rewards:
+  # Commands run as console. Placeholders:
+  # {player} {uuid} {quest_id} {score} {rank} {milestone} {progress} {target}
+  auto-claim-online: true       # false: players must use /kzquest claim
+  claim-reminder-on-join: true
+  expiry-days: 30               # unclaimed rewards expire after this; 0 = never
+  min-contribution: 1           # score needed for completion and top rewards
+  milestones:
+    percentages: [25, 50, 75]   # [] = no milestones
+    audience: CONTRIBUTORS      # CONTRIBUTORS or ONLINE (everyone online at that moment)
+    commands:
+      - "give {player} minecraft:iron_ingot 8"
+    overrides: {}               # different commands for one percentage, e.g.
+    #  75:
+    #    - "give {player} minecraft:diamond 2"
+  completion:
+    - "give {player} minecraft:diamond 5"
+  top:                          # extra rewards on completion
+    1:
+      - "give {player} minecraft:netherite_ingot 1"
+    2:
+      - "give {player} minecraft:diamond 10"
+    3:
+      - "give {player} minecraft:diamond 5"
+
+bossbar:
+  enabled: true
+  title: "<gold>Boss Quest</gold> <white><progress>/<target></white> <gray>| <time_left></gray>"
+  default-color: GREEN          # PINK BLUE RED GREEN YELLOW PURPLE WHITE
+  boost:                        # needs PlaceholderAPI and the plugin named below
+    plugin: KzBosses
+    placeholder: "%kzbosses_boost%"   # must return a number, "%" suffix allowed
+    thresholds:                 # the highest "min" not above the boost wins
+      - { min: 0, color: GREEN }
+      - { min: 75, color: RED }
+      - { min: 100, color: PURPLE, title-color: black }   # title-color replaces all title colours
+
+# Set a message to "" to silence it.
+messages:
+  start: "<gold>A boss quest has begun!</gold> Earn <yellow><target></yellow> points within <yellow><time_left></yellow>."
+  milestone: "<gold>Boss quest <milestone>% reached!</gold> <gray>(<progress>/<target>)"
+  pause: "<yellow>The boss quest is paused."
+  resume: "<green>The boss quest has resumed. <time_left> left."
+  completed: "<green><bold>Boss quest completed!</bold></green> <progress>/<target>"
+  failed: "<red>Boss quest failed.</red> <progress>/<target>"
+  stopped: "<red>The boss quest was stopped."
+  status: "<gold>Quest <status>:</gold> <progress>/<target> (<percent>%), <time_left> left"
+  no-quest: "<gray>There is no quest yet."
+  top-header: "<gold>Top contributors"
+  top-empty: "<gray>No contributors yet."
+  top-line: "<yellow><rank>.</yellow> <player> <gray>-</gray> <score>"
+  info: "<gold><player>:</gold> score <score>, rank <rank> <gray>(0 = unranked)"
+  info-reward: "<gray>#<id> <kind> <state> <error>"
+  claim-result: "<green>Rewards delivered: <paid></green> <red>failed: <failed>"
+  claim-reminder: "<gold>You have <count> quest reward(s). Use <yellow>/kzquest claim</yellow>."
+  nothing-to-claim: "<gray>No rewards to deliver."
+  bar-hidden: "<gray>Quest boss bar hidden."
+  bar-shown: "<green>Quest boss bar shown."
+  already-running: "<red>A quest is already active."
+  wrong-state: "<red>That is not possible in the quest's current state."
+  unknown-mob: "<red>No usable MythicMob named <name>."
+  unknown-player: "<red>Unknown player <player>."
+  players-only: "<red>Only players can do that."
+  no-permission: "<red>You do not have permission."
+  not-ready: "<red>Quest data is not available (see console)."
+  database-error: "<red>Database error, try again later."
+  usage: "<red>Usage: <usage>"
+  done: "<green>Done."
+  reloaded: "<green>KzQuests reloaded."

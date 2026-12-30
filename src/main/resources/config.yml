@@ -1,0 +1,191 @@
+# KzQuests configuration. Messages and the boss bar title use MiniMessage.
+# Apply changes with /kzquest reload (database settings need a restart).
+
+config-version: 2   # used for upgrades; do not remove
+
+# Shown before plugin messages (not on list lines or the boss bar). "" = none.
+prefix: "<gray>[</gray><gold>KzQuests</gold><gray>]</gray> "
+# Number of segments in the /kzquest status progress bar (5-100).
+progress-bar-length: 30
+
+database:
+  type: sqlite            # sqlite or mysql
+  sqlite:
+    file: quests.db       # inside plugins/KzQuests/
+  mysql:                  # one server per database + table prefix; do not share between servers
+    host: localhost
+    port: 3306
+    database: minecraft
+    username: root
+    password: ""
+    table-prefix: kzq_
+    properties: "connectTimeout=5000&socketTimeout=10000"
+
+# MythicMobs INTERNAL names (case sensitive) and the points each death is worth.
+# Also editable with /kzquest addboss and removeboss. Names must not contain dots.
+bosses: {}
+#  SkeletalKing: 10
+#  CryptWarden: 25
+
+contribution:
+  min-damage-percent: 10       # of the boss's max health, per player (includes projectiles and pets)
+  damage-expiry-minutes: 360   # forget damage on a boss nobody has hit for this long
+
+timer:
+  count-offline-time: false    # true: the quest timer keeps running while the server is down
+  save-interval-seconds: 5     # at most this much timer is lost in a crash
+
+rewards:
+  # Commands run as console. Placeholders:
+  # {player} {uuid} {quest_id} {score} {rank} {milestone} {progress} {target}
+  auto-claim-online: true       # false: players must use /kzquest claim
+  claim-reminder-on-join: true
+  expiry-days: 30               # unclaimed rewards expire after this; 0 = never
+  min-contribution: 1           # score needed for completion and top rewards
+  milestones:
+    percentages: [25, 50, 75]   # [] = no milestones
+    audience: CONTRIBUTORS      # CONTRIBUTORS or ONLINE (everyone online at that moment)
+    commands:
+      - "give {player} minecraft:iron_ingot 8"
+    overrides: {}               # different commands for one percentage, e.g.
+    #  75:
+    #    - "give {player} minecraft:diamond 2"
+  completion:
+    - "give {player} minecraft:diamond 5"
+  top:                          # extra rewards on completion
+    1:
+      - "give {player} minecraft:netherite_ingot 1"
+    2:
+      - "give {player} minecraft:diamond 10"
+    3:
+      - "give {player} minecraft:diamond 5"
+
+bossbar:
+  enabled: true
+  title: "<gold>Boss Quest</gold> <white><progress>/<target></white> <gray>| <time_left></gray>"
+  default-color: GREEN          # PINK BLUE RED GREEN YELLOW PURPLE WHITE
+  boost:                        # needs PlaceholderAPI and the plugin named below
+    plugin: KzBosses
+    placeholder: "%kzbosses_boost%"   # must return a number, "%" suffix allowed
+    thresholds:                 # the highest "min" not above the boost wins
+      - { min: 0, color: GREEN }
+      - { min: 75, color: RED }
+      - { min: 100, color: PURPLE, title-color: black }   # title-color replaces all title colours
+
+# Set a message to "" to silence it.
+messages:
+  start: "<yellow>A boss quest has begun!</yellow> <gray>Earn</gray> <white><target></white> <gray>points within</gray> <white><time_left></white><gray>.</gray>"
+  milestone: "<yellow><milestone>% milestone reached!</yellow> <gray>Progress:</gray> <white><progress>/<target></white>"
+  pause: "<yellow>The boss quest is paused.</yellow>"
+  resume: "<yellow>The boss quest has resumed.</yellow> <gray>Time left:</gray> <white><time_left></white>"
+  completed: "<green><bold>Boss quest completed!</bold></green> <gray>Final progress:</gray> <white><progress>/<target></white>"
+  failed: "<red>Boss quest failed: time ran out.</red> <gray>Final progress:</gray> <white><progress>/<target></white>"
+  stopped: "<red>The boss quest was stopped.</red>"
+
+  status-header: "<gold><bold>Quest Status</bold></gold>"
+  status-state: "  <gray>State:</gray> <state>"
+  status-progress: "  <gray>Progress:</gray> <white><progress></white><gray>/</gray><white><target></white> <gray>(</gray><yellow><percent>%</yellow><gray>)</gray>"
+  status-bar: "  <dark_gray>[</dark_gray><bar><dark_gray>]</dark_gray>"
+  status-time: "  <gray>Time left:</gray> <white><time_left></white>"
+  progress-bar-filled: "<gold>|</gold>"
+  progress-bar-empty: "<dark_gray>|</dark_gray>"
+  state-running: "<green>Running</green>"
+  state-paused: "<yellow>Paused</yellow>"
+  state-completed: "<green>Completed</green>"
+  state-failed: "<red>Failed</red>"
+  state-stopped: "<red>Stopped</red>"
+  no-quest: "<gray>No quest has been started yet.</gray>"
+
+  top-header: "<gold><bold>Top Contributors</bold></gold>"
+  top-line: "  <yellow>#<rank></yellow> <white><player></white> <dark_gray>-</dark_gray> <gold><score></gold> <gray><unit></gray>"
+  top-empty: "<gray>Nobody has contributed yet.</gray>"
+
+  bosses-header: "<gold><bold>Quest Bosses</bold></gold> <gray>(<white><count></white> counting)</gray>"
+  bosses-line: "  <yellow><number>.</yellow> <white><display></white> <dark_gray>(<name>)</dark_gray> <dark_gray>-</dark_gray> <gold><points></gold> <gray><unit></gray>"
+  bosses-empty: "<yellow>No bosses are configured, so nothing counts towards the quest.</yellow>"
+
+  info-header: "<gold><bold>Player Info</bold></gold> <dark_gray>-</dark_gray> <white><player></white>"
+  info-score: "  <gray>Score:</gray> <white><score></white>"
+  info-rank: "  <gray>Rank:</gray> <white><rank></white>"
+  info-rewards: "  <gray>Unpaid rewards:</gray>"
+  info-no-rewards: "  <gray>Unpaid rewards:</gray> <white>none</white>"
+  info-reward: "    <dark_gray>#<id></dark_gray> <white><reward></white> <dark_gray>-</dark_gray> <state>"
+  info-reward-error: "      <red><error></red>"
+  unranked: "unranked"
+  reward-milestone: "<percent>% milestone"
+  reward-completion: "Completion reward"
+  reward-top: "Top <rank> bonus"
+  reward-pending: "<yellow>waiting to be claimed</yellow>"
+  reward-delivering: "<yellow>being delivered</yellow>"
+  reward-failed: "<red>failed</red>"
+  reward-interrupted: "<red>interrupted, check before reissuing</red>"
+
+  claim-success: "<green>Delivered <white><paid></white> quest reward(s) to you.</green>"
+  claim-partial: "<yellow>Delivered <white><paid></white> reward(s), but <red><failed></red> failed. Please tell a staff member.</yellow>"
+  claim-reminder: "<yellow>You have <white><count></white> quest reward(s) waiting. Use <gold>/kzquest claim</gold>.</yellow>"
+  nothing-to-claim: "<gray>You have no quest rewards waiting.</gray>"
+  reissue-success: "<green>Reissued <white><paid></white> failed reward(s) for <white><player></white>.</green>"
+  reissue-partial: "<yellow>Reissued <white><paid></white> reward(s) for <white><player></white>; <red><failed></red> failed again (see console).</yellow>"
+  reissue-nothing: "<gray><player> has no failed rewards to reissue.</gray>"
+  bar-hidden: "<gray>Quest boss bar hidden. Use <yellow>/kzquest bar</yellow> to show it again.</gray>"
+  bar-shown: "<green>Quest boss bar shown.</green>"
+
+  paused-admin: "<green>You paused the quest at <white><progress>/<target></white> with <white><time_left></white> left.</green>"
+  resumed-admin: "<green>You resumed the quest at <white><progress>/<target></white> with <white><time_left></white> left.</green>"
+  stopped-admin: "<green>You stopped the quest at <white><progress>/<target></white>. It will pay no further rewards.</green>"
+  progress-set: "<green>Set quest progress to <white><progress>/<target></white>.</green>"
+  boss-added: "<green>Added boss <white><name></white> worth <gold><points></gold> <unit>.</green>"
+  boss-updated: "<green>Updated boss <white><name></white>: now worth <gold><points></gold> <unit> (was <old>).</green>"
+  boss-removed: "<green>Removed boss <white><name></white> (it was worth <gold><points></gold> <unit>).</green>"
+  unit-point: "point"
+  unit-points: "points"
+
+  help-header: "<gold><bold>Commands</bold></gold>"
+  help-line: "  <yellow>/kzquest <usage></yellow> <dark_gray>-</dark_gray> <gray><description></gray>"
+  help-help: "Show this list"
+  help-status: "Show quest progress"
+  help-top: "Show the top contributors"
+  help-bosses: "List the bosses that count"
+  help-claim: "Collect stored rewards"
+  help-bar: "Show or hide the boss bar"
+  help-start: "Start a quest"
+  help-pause: "Pause the quest"
+  help-resume: "Resume the quest"
+  help-stop: "Stop the quest"
+  help-reload: "Reload the configuration"
+  help-addboss: "Add or update a boss"
+  help-removeboss: "Remove a boss"
+  help-setprogress: "Set quest progress"
+  help-debug: "Toggle debug logging"
+  help-info: "Show a player's score and rewards"
+  help-reissue: "Re-run a player's failed rewards"
+
+  already-running: "<red>A quest is already active. Use <yellow>/kzquest stop</yellow> first.</red>"
+  not-active: "<red>There is no running or paused quest.</red>"
+  not-running: "<red>The quest is not running, so it cannot be paused.</red>"
+  not-paused: "<red>The quest is not paused, so it cannot be resumed.</red>"
+  unknown-mob: "<red>There is no usable MythicMob named <white><name></white>.</red>"
+  boss-not-configured: "<red><white><name></white> is not in the boss list. See <yellow>/kzquest bosses</yellow>.</red>"
+  unknown-player: "<red>No player named <white><player></white> has been seen on this server.</red>"
+  player-offline: "<red><white><player></white> must be online for this.</red>"
+  players-only: "<red>Only players can use this command.</red>"
+  no-permission: "<red>You do not have permission to use this command.</red>"
+  not-ready: "<red>Quest data is not available right now. Check the server console.</red>"
+  database-error: "<red>The database could not be read. Please try again shortly.</red>"
+  usage: "<red>Usage:</red> <yellow><usage></yellow>"
+  invalid-number: "<red><white><value></white> is not valid. Enter a whole number of at least <min>.</red>"
+  invalid-duration: "<red><white><value></white> is not a valid duration. Examples: 90s, 45m, 1d2h.</red>"
+
+  reloaded: "<green>Configuration reloaded. <white><count></white> boss(es) configured.</green>"
+  config-problem: "<yellow>config.yml: <white><problem></white></yellow>"
+  config-invalid: "<red>config.yml could not be read: <white><problem></white></red>"
+  config-edit-failed: "<red>config.yml could not be updated: <white><problem></white></red>"
+  db-restart: "<yellow>Database settings changed. Restart the server to apply them.</yellow>"
+  debug-on: "<green>Debug logging enabled. Details appear in the console.</green>"
+  debug-off: "<yellow>Debug logging disabled.</yellow>"
+  debug-database: "  <gray>Database ready:</gray> <value>"
+  debug-papi: "  <gray>PlaceholderAPI hooked:</gray> <value>"
+  debug-kzbosses: "  <gray>Boost plugin enabled:</gray> <value>"
+  debug-bosses: "  <gray>Configured bosses:</gray> <white><value></white>"
+  "yes": "<green>yes</green>"
+  "no": "<red>no</red>"
