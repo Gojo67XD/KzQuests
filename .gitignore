@@ -26,7 +26,7 @@ out/
 # =========================
 # Personal testing files
 # =========================
-/test.md
+TESTING.md
 /src/**/selftest/
 
 # =========================
