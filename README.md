@@ -93,4 +93,4 @@ and listen for it.
 - New `/kzquest bosses` and `/kzquest help`.
 - All messages redesigned and editable, including admin confirmations, errors, debug and config warnings.
 - Status shows state, progress, percentage and a progress bar; time left only while running or paused.
-- Automatic `config.yml` upgrade with backup. Author set to Kz1eu.
+- Automatic `config.yml` upgrade with backup.
